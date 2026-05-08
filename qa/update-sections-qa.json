@@ -1,0 +1,316 @@
+[
+  {
+    "viewport": {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    "metrics": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "navLinks": [
+        "Section 1",
+        "Section 2",
+        "Sec 3 Brief",
+        "Framework",
+        "Timeline",
+        "Program Content",
+        "Contract Day",
+        "Checklist",
+        "Risk",
+        "Brand",
+        "Marketing",
+        "Section 4",
+        "Submission"
+      ],
+      "sections": [
+        {
+          "id": "section1",
+          "exists": true
+        },
+        {
+          "id": "section2",
+          "exists": true
+        },
+        {
+          "id": "brief",
+          "exists": true
+        },
+        {
+          "id": "framework",
+          "exists": true
+        },
+        {
+          "id": "timeline",
+          "exists": true
+        },
+        {
+          "id": "content",
+          "exists": true
+        },
+        {
+          "id": "demo-day",
+          "exists": true
+        },
+        {
+          "id": "checklist",
+          "exists": true
+        },
+        {
+          "id": "risk",
+          "exists": true
+        },
+        {
+          "id": "brand",
+          "exists": true
+        },
+        {
+          "id": "marketing",
+          "exists": true
+        },
+        {
+          "id": "section4",
+          "exists": true
+        },
+        {
+          "id": "submission",
+          "exists": true
+        }
+      ],
+      "charts": [
+        {
+          "id": "section2CapitalChart",
+          "exists": true,
+          "w": 450,
+          "h": 270
+        },
+        {
+          "id": "section2RadarChart",
+          "exists": true,
+          "w": 450,
+          "h": 270
+        },
+        {
+          "id": "kpiChart",
+          "exists": true,
+          "w": 450,
+          "h": 270
+        },
+        {
+          "id": "riskChart",
+          "exists": true,
+          "w": 450,
+          "h": 270
+        },
+        {
+          "id": "funnelChart",
+          "exists": true,
+          "w": 523,
+          "h": 270
+        },
+        {
+          "id": "section4SignalChart",
+          "exists": true,
+          "w": 450,
+          "h": 270
+        },
+        {
+          "id": "section4InfoChart",
+          "exists": true,
+          "w": 450,
+          "h": 270
+        }
+      ],
+      "images": [
+        {
+          "src": "assets/expara-logo.jpg",
+          "complete": true,
+          "width": 200,
+          "height": 36
+        },
+        {
+          "src": "assets/workforce-lab-hero.png",
+          "complete": true,
+          "width": 1756,
+          "height": 895
+        },
+        {
+          "src": "assets/funding_trend.png",
+          "complete": true,
+          "width": 2100,
+          "height": 1200
+        },
+        {
+          "src": "assets/contract-day-networking.png",
+          "complete": true,
+          "width": 1536,
+          "height": 1024
+        },
+        {
+          "src": "assets/expara-logo.jpg",
+          "complete": true,
+          "width": 200,
+          "height": 36
+        }
+      ]
+    },
+    "errors": []
+  },
+  {
+    "viewport": {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    },
+    "metrics": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "navLinks": [
+        "Section 1",
+        "Section 2",
+        "Sec 3 Brief",
+        "Framework",
+        "Timeline",
+        "Program Content",
+        "Contract Day",
+        "Checklist",
+        "Risk",
+        "Brand",
+        "Marketing",
+        "Section 4",
+        "Submission"
+      ],
+      "sections": [
+        {
+          "id": "section1",
+          "exists": true
+        },
+        {
+          "id": "section2",
+          "exists": true
+        },
+        {
+          "id": "brief",
+          "exists": true
+        },
+        {
+          "id": "framework",
+          "exists": true
+        },
+        {
+          "id": "timeline",
+          "exists": true
+        },
+        {
+          "id": "content",
+          "exists": true
+        },
+        {
+          "id": "demo-day",
+          "exists": true
+        },
+        {
+          "id": "checklist",
+          "exists": true
+        },
+        {
+          "id": "risk",
+          "exists": true
+        },
+        {
+          "id": "brand",
+          "exists": true
+        },
+        {
+          "id": "marketing",
+          "exists": true
+        },
+        {
+          "id": "section4",
+          "exists": true
+        },
+        {
+          "id": "submission",
+          "exists": true
+        }
+      ],
+      "charts": [
+        {
+          "id": "section2CapitalChart",
+          "exists": true,
+          "w": 286,
+          "h": 270
+        },
+        {
+          "id": "section2RadarChart",
+          "exists": true,
+          "w": 286,
+          "h": 270
+        },
+        {
+          "id": "kpiChart",
+          "exists": true,
+          "w": 286,
+          "h": 270
+        },
+        {
+          "id": "riskChart",
+          "exists": true,
+          "w": 286,
+          "h": 270
+        },
+        {
+          "id": "funnelChart",
+          "exists": true,
+          "w": 286,
+          "h": 270
+        },
+        {
+          "id": "section4SignalChart",
+          "exists": true,
+          "w": 286,
+          "h": 270
+        },
+        {
+          "id": "section4InfoChart",
+          "exists": true,
+          "w": 286,
+          "h": 270
+        }
+      ],
+      "images": [
+        {
+          "src": "assets/expara-logo.jpg",
+          "complete": true,
+          "width": 200,
+          "height": 36
+        },
+        {
+          "src": "assets/workforce-lab-hero.png",
+          "complete": true,
+          "width": 1756,
+          "height": 895
+        },
+        {
+          "src": "assets/funding_trend.png",
+          "complete": true,
+          "width": 2100,
+          "height": 1200
+        },
+        {
+          "src": "assets/contract-day-networking.png",
+          "complete": true,
+          "width": 1536,
+          "height": 1024
+        },
+        {
+          "src": "assets/expara-logo.jpg",
+          "complete": true,
+          "width": 200,
+          "height": 36
+        }
+      ]
+    },
+    "errors": []
+  }
+]
