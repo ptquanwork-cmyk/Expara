@@ -1,0 +1,3010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>(function(){
+  function makeStore(){
+    var data = {};
+    var api = {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function(k, v){ data[k] = String(v); },
+      removeItem: function(k){ delete data[k]; },
+      clear: function(){ data = {}; },
+      key: function(i){ return Object.keys(data)[i] || null; }
+    };
+    Object.defineProperty(api, 'length', { get: function(){ return Object.keys(data).length; } });
+    return api;
+  }
+  function tryShim(name){
+    var works = false;
+    try { works = !!window[name] && typeof window[name].getItem === 'function'; void window[name].length; }
+    catch (_) { works = false; }
+    if (works) return;
+    try { Object.defineProperty(window, name, { configurable: true, value: makeStore() }); }
+    catch (_) { try { window[name] = makeStore(); } catch (__) {} }
+  }
+  tryShim('localStorage');
+  tryShim('sessionStorage');
+})();</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkForce 2.0 | Expara Venture Client Lab Dashboard</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #07111f;
+      --navy: #0b1626;
+      --navy-2: #10233b;
+      --blue: #2368a9;
+      --blue-2: #3b83c5;
+      --green: #15c98f;
+      --orange: #ff7a3d;
+      --amber: #f6b849;
+      --white: #f7f9fc;
+      --paper: #ebe7df;
+      --muted: #9aa8b8;
+      --line: rgba(255, 255, 255, 0.13);
+      --line-strong: rgba(255, 255, 255, 0.22);
+      --panel: rgba(10, 22, 38, 0.78);
+      --panel-2: rgba(255, 255, 255, 0.055);
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+      --radius: 8px;
+      --sidebar: 284px;
+      --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "Manrope", "Inter", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(35, 104, 169, 0.2), transparent 32%),
+        linear-gradient(180deg, #06101d 0%, #0b1626 46%, #0d1724 100%);
+      color: var(--white);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid var(--line);
+      background: rgba(6, 16, 29, 0.94);
+      backdrop-filter: blur(18px);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      z-index: 30;
+    }
+
+    .brand-block {
+      display: grid;
+      gap: 16px;
+      padding: 14px 10px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-logo {
+      width: 168px;
+      background: #fff;
+      border-radius: 6px;
+      padding: 8px 10px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand-logo img {
+      width: 100%;
+      display: block;
+    }
+
+    .brand-title {
+      display: grid;
+      gap: 4px;
+    }
+
+    .brand-title strong {
+      font-family: var(--font-display);
+      font-size: 18px;
+      line-height: 1.12;
+    }
+
+    .brand-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0 10px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      min-height: 42px;
+      border-radius: 8px;
+      color: #c6d0dc;
+      border: 1px solid transparent;
+      transition: 180ms ease;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .nav-link svg {
+      width: 17px;
+      height: 17px;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: rgba(21, 201, 143, 0.1);
+      border-color: rgba(21, 201, 143, 0.28);
+      color: var(--white);
+    }
+
+    .nav-link.active svg {
+      color: var(--green);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .sidebar-footer .micro {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .sidebar-footer strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 20px;
+      font-family: var(--font-display);
+    }
+
+    .sidebar-footer span {
+      color: #cbd6e3;
+      display: block;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .main {
+      min-width: 0;
+      overflow-x: hidden;
+      padding-bottom: 320px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 clamp(18px, 3vw, 38px);
+      background: rgba(6, 16, 29, 0.78);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+    }
+
+    .topbar h1 {
+      font-family: var(--font-display);
+      font-size: clamp(17px, 2vw, 24px);
+      line-height: 1.15;
+    }
+
+    .topbar p {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .button {
+      min-height: 38px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.06);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 12px;
+      transition: 180ms ease;
+    }
+
+    .button svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .button.primary {
+      color: #06101d;
+      background: var(--green);
+      border-color: transparent;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .hero {
+      min-height: calc(100vh - 72px);
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(320px, 0.98fr);
+      gap: clamp(20px, 4vw, 48px);
+      align-items: stretch;
+      padding: clamp(26px, 4vw, 54px);
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(180deg, black, transparent 82%);
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      max-width: 780px;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      width: fit-content;
+      min-height: 30px;
+      padding: 6px 10px;
+      border: 1px solid rgba(35, 104, 169, 0.48);
+      border-radius: 8px;
+      background: rgba(35, 104, 169, 0.13);
+      color: #dbeeff;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .eyebrow svg {
+      width: 16px;
+      height: 16px;
+      color: var(--blue-2);
+    }
+
+    .hero h2 {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 6vw, 86px);
+      line-height: 0.96;
+      max-width: 880px;
+      letter-spacing: 0;
+      overflow-wrap: break-word;
+    }
+
+    .hero h2 span {
+      color: var(--green);
+    }
+
+    .hero-lede {
+      color: #d8e1ed;
+      max-width: 720px;
+      font-size: clamp(16px, 1.6vw, 20px);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.055);
+      padding: 14px;
+      min-height: 102px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: clamp(24px, 3vw, 34px);
+      font-family: var(--font-display);
+      line-height: 1;
+      color: var(--white);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .hero-visual {
+      position: relative;
+      min-height: 620px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      background: var(--ink);
+    }
+
+    .hero-visual img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(6, 16, 29, 0.46), transparent 56%),
+        linear-gradient(180deg, transparent 45%, rgba(6, 16, 29, 0.7));
+      pointer-events: none;
+    }
+
+    #lab3d {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      mix-blend-mode: screen;
+      opacity: 0.82;
+    }
+
+    .visual-caption {
+      position: absolute;
+      z-index: 4;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      display: grid;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      background: rgba(6, 16, 29, 0.74);
+      backdrop-filter: blur(14px);
+      padding: 14px;
+    }
+
+    .visual-caption strong {
+      font-family: var(--font-display);
+      font-size: 15px;
+    }
+
+    .visual-caption span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    section {
+      padding: clamp(42px, 6vw, 78px) clamp(18px, 4vw, 48px);
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 88px;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.72fr) minmax(280px, 0.28fr);
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+
+    .section-kicker {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .section-head h2 {
+      margin-top: 6px;
+      font-family: var(--font-display);
+      font-size: clamp(30px, 4vw, 50px);
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 780px;
+    }
+
+    .source-note {
+      color: #cbd6e3;
+      font-size: 12px;
+      border-left: 3px solid var(--blue-2);
+      padding-left: 12px;
+      justify-self: end;
+      max-width: 420px;
+    }
+
+    .source-note a {
+      color: #b7dcff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.16);
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .panel.soft {
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .panel h3 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .panel h3 svg {
+      width: 18px;
+      height: 18px;
+      color: var(--green);
+    }
+
+    .panel p,
+    .panel li {
+      color: #c8d4e1;
+      font-size: 14px;
+    }
+
+    .panel ul {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+    }
+
+    .answer-card {
+      display: grid;
+      gap: 14px;
+      padding: 24px;
+      border: 1px solid rgba(21, 201, 143, 0.32);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, rgba(21, 201, 143, 0.12), transparent 58%),
+        rgba(255, 255, 255, 0.045);
+    }
+
+    .answer-card h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      line-height: 1.16;
+    }
+
+    .answer-card p {
+      color: #d8e1ed;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: #d8e1ed;
+      background: rgba(255, 255, 255, 0.055);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .pill.green {
+      border-color: rgba(21, 201, 143, 0.35);
+      color: #bdf7df;
+      background: rgba(21, 201, 143, 0.1);
+    }
+
+    .pill.orange {
+      border-color: rgba(255, 122, 61, 0.4);
+      color: #ffd2bd;
+      background: rgba(255, 122, 61, 0.1);
+    }
+
+    .pill.amber {
+      border-color: rgba(246, 184, 73, 0.4);
+      color: #ffe1a2;
+      background: rgba(246, 184, 73, 0.1);
+    }
+
+    .stat-card {
+      min-height: 144px;
+      display: grid;
+      align-content: space-between;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .stat-card .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .stat-card .value {
+      margin-top: 14px;
+      font-family: var(--font-display);
+      font-size: 32px;
+      line-height: 1;
+      color: var(--white);
+    }
+
+    .stat-card .detail {
+      color: #c5d2e0;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      counter-reset: flow;
+    }
+
+    .flow-step {
+      position: relative;
+      min-height: 210px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.045);
+      overflow: hidden;
+    }
+
+    .flow-step::before {
+      counter-increment: flow;
+      content: "0" counter(flow);
+      display: block;
+      font-family: var(--font-display);
+      font-size: 34px;
+      line-height: 1;
+      color: rgba(255, 255, 255, 0.16);
+      margin-bottom: 24px;
+    }
+
+    .flow-step strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .flow-step span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .flow-step.hot {
+      border-color: rgba(21, 201, 143, 0.36);
+      background: rgba(21, 201, 143, 0.08);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      vertical-align: top;
+    }
+
+    th {
+      color: #dce7f4;
+      background: rgba(35, 104, 169, 0.22);
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    td {
+      color: #c7d3df;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td strong {
+      color: var(--white);
+    }
+
+    .timeline {
+      display: grid;
+      gap: 14px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr) 210px;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .timebox {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.055);
+      padding: 14px;
+      display: grid;
+      align-content: center;
+    }
+
+    .timebox strong {
+      font-family: var(--font-display);
+      color: var(--white);
+      font-size: 17px;
+    }
+
+    .timebox span {
+      color: var(--muted);
+      font-size: 12px;
+      display: block;
+      margin-top: 5px;
+    }
+
+    .phasebox {
+      border-left: 4px solid var(--green);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.045);
+      padding: 16px;
+    }
+
+    .phasebox.orange {
+      border-left-color: var(--orange);
+    }
+
+    .phasebox.amber {
+      border-left-color: var(--amber);
+    }
+
+    .phasebox.blue {
+      border-left-color: var(--blue-2);
+    }
+
+    .phasebox strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 19px;
+    }
+
+    .phasebox span {
+      color: #c7d3df;
+      display: block;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+
+    .gatebox {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(0, 0, 0, 0.14);
+      padding: 14px;
+      color: #c7d3df;
+      font-size: 13px;
+    }
+
+    .gatebox strong {
+      display: block;
+      color: var(--amber);
+      margin-bottom: 5px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .event-hero {
+      min-height: 410px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      position: relative;
+      background: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .event-hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .event-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(6, 16, 29, 0.86), rgba(6, 16, 29, 0.32), rgba(6, 16, 29, 0.68));
+    }
+
+    .event-copy {
+      position: relative;
+      z-index: 2;
+      width: min(720px, 100%);
+      padding: clamp(22px, 5vw, 44px);
+      display: grid;
+      gap: 14px;
+      align-content: center;
+      min-height: inherit;
+    }
+
+    .event-copy h3 {
+      font-family: var(--font-display);
+      font-size: clamp(30px, 4vw, 54px);
+      line-height: 1;
+    }
+
+    .event-copy p {
+      color: #dce7f4;
+      font-size: 16px;
+      max-width: 620px;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .check-column {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.045);
+      padding: 14px;
+      min-height: 440px;
+    }
+
+    .check-column h3 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .check-item {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .check-item:last-child {
+      border-bottom: 0;
+    }
+
+    .check-box {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.05);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: 150ms ease;
+    }
+
+    .check-box svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0;
+    }
+
+    .check-box.done {
+      background: var(--green);
+      border-color: var(--green);
+      color: #06101d;
+    }
+
+    .check-box.done svg {
+      opacity: 1;
+    }
+
+    .check-text strong {
+      display: block;
+      color: var(--white);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .check-text span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .chart-box {
+      height: 300px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .chart-box canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .swatch {
+      min-height: 154px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .swatch-color {
+      height: 78px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .swatch-text {
+      padding: 12px;
+    }
+
+    .swatch-text strong {
+      display: block;
+      font-size: 13px;
+      color: var(--white);
+    }
+
+    .swatch-text span {
+      color: var(--muted);
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .marketing-grid {
+      display: grid;
+      grid-template-columns: 0.86fr 1.14fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .quote {
+      border-left: 4px solid var(--orange);
+      padding-left: 16px;
+      font-size: 18px;
+      color: #f4f7fb;
+      font-family: var(--font-display);
+      line-height: 1.36;
+    }
+
+    .doc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      margin-top: 12px;
+      color: #06101d;
+      background: var(--amber);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .doc-link svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .mini-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mini-meta span {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+      color: #cbd6e3;
+      background: rgba(255, 255, 255, 0.045);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 1180px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+        width: 100%;
+        max-width: 100vw;
+        min-width: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        overflow-x: hidden;
+      }
+
+      .nav {
+        grid-auto-flow: column;
+        grid-auto-columns: max-content;
+        overflow-x: auto;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .brand-block,
+      .brand-title,
+      .nav-label {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .sidebar-footer {
+        display: none;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        min-height: 440px;
+      }
+
+      .metric-strip,
+      .cols-4,
+      .check-grid,
+      .swatch-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .timeline-item {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        height: auto;
+        min-height: 72px;
+        align-items: flex-start;
+        flex-direction: column;
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+
+      .topbar h1,
+      .brand-title strong,
+      .hero h2,
+      .section-head h2,
+      .event-copy h3 {
+        overflow-wrap: anywhere;
+      }
+
+      .hero {
+        padding: 22px 16px;
+        max-width: 100vw;
+        overflow-x: hidden;
+      }
+
+      .hero-copy,
+      .section-head,
+      .event-copy,
+      .panel,
+      .table-wrap,
+      .check-column,
+      .stat-card {
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .hero h2 {
+        font-size: 38px;
+        line-height: 1.02;
+      }
+
+      .hero-actions .button {
+        flex: 1 1 160px;
+        max-width: 100%;
+        white-space: normal;
+      }
+
+      .metric-strip,
+      .cols-2,
+      .cols-3,
+      .cols-4,
+      .flow,
+      .check-grid,
+      .swatch-grid,
+      .marketing-grid,
+      .section-head {
+        grid-template-columns: 1fr;
+      }
+
+      .source-note {
+        justify-self: start;
+      }
+
+      .hero-visual {
+        min-height: 360px;
+      }
+
+      section {
+        padding: 42px 16px;
+        max-width: 100vw;
+        overflow-x: hidden;
+      }
+    }
+    @media print {
+      @page { margin: 1.2cm; size: A4; }
+      body { background: #fff !important; }
+      .sidebar, .topbar, .nav, .sidebar-footer, .brand-block, .sub-nav {
+        display: none !important;
+      }
+      .shell { display: block !important; }
+      .main { margin-left: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+      section { page-break-inside: avoid; break-inside: avoid; }
+      .section-head, .answer-card { page-break-inside: avoid; }
+      .doc-link { background: #eee !important; color: #111 !important; }
+      canvas { max-width: 100% !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-logo">
+          <img src="assets/expara-logo.jpg" alt="Expara logo" />
+        </div>
+        <div class="brand-title">
+          <strong>Program &amp; Investment Analyst - Assessment Test</strong>
+          <span>Creat by PHAM THE QUAN</span>
+        </div>
+      </div>
+
+      <div class="nav-label">Program Dashboard</div>
+      <nav class="nav" aria-label="Program sections">
+        <a class="nav-link" href="#section1"><i data-lucide="search-check"></i> Section 1</a>
+        <a class="nav-link" href="#section2"><i data-lucide="line-chart"></i> Section 2</a>
+        <a class="nav-link active" href="#brief"><i data-lucide="file-text"></i> Section 3 Brief</a>
+        <a class="nav-link" href="#framework"><i data-lucide="blocks"></i> Framework</a>
+        <a class="nav-link" href="#timeline"><i data-lucide="calendar-range"></i> Timeline</a>
+        <a class="nav-link" href="#content"><i data-lucide="layout-dashboard"></i> Program Content</a>
+        <a class="nav-link" href="#demo-day"><i data-lucide="handshake"></i> Contract Day</a>
+        <a class="nav-link" href="#checklist"><i data-lucide="list-checks"></i> Checklist</a>
+        <a class="nav-link" href="#risk"><i data-lucide="shield-alert"></i> Risk</a>
+        <a class="nav-link" href="#brand"><i data-lucide="palette"></i> Brand</a>
+        <a class="nav-link" href="#marketing"><i data-lucide="megaphone"></i> Marketing</a>
+        <a class="nav-link" href="#section4"><i data-lucide="brain"></i> Section 4</a>
+        <a class="nav-link" href="#submission"><i data-lucide="send"></i> Submission</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="micro">North Star</div>
+        <strong>Paid PoC -> SLA</strong>
+        <span>Outcome-first venture services program built for deployment, not optics.</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Program &amp; Investment Analyst - Assessment Test</h1>
+          <p>Venture Client Lab for Expara x WorkForce Corp</p>
+        </div>
+        <div class="top-actions">
+          <a class="button" href="#demo-day"><i data-lucide="trophy"></i> Awards Plan</a>
+          <a class="button primary" href="#submission"><i data-lucide="file-down"></i> Word Brief</a>
+        </div>
+      </header>
+
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><i data-lucide="sparkles"></i> Section 3 - Venture Services Concept</div>
+          <h2>Not an accelerator. <span>A paid deployment lab.</span></h2>
+          <p class="hero-lede">
+            A 100-day, problem-first venture client program that helps WorkForce Corp validate frontier workforce technology in live facilities, convert the best pilots into SLA contracts, and turn the final Demo Day into a strategic partner marketplace.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#framework"><i data-lucide="route"></i> Operating Model</a>
+            <a class="button" href="#timeline"><i data-lucide="calendar-clock"></i> July 6 - October 13, 2026</a>
+            <a class="button" href="#marketing"><i data-lucide="radio-tower"></i> Campaign Plan</a>
+          </div>
+          <div class="metric-strip">
+            <div class="metric">
+              <strong>100</strong>
+              <span>Days from kickoff to Contract Day</span>
+            </div>
+            <div class="metric">
+              <strong>10+</strong>
+              <span>Facilities targeted within 12 months</span>
+            </div>
+            <div class="metric">
+              <strong>+15%</strong>
+              <span>Frontline productivity target</span>
+            </div>
+            <div class="metric">
+              <strong>-20%</strong>
+              <span>Voluntary attrition target</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Human-in-the-loop automation lab visual">
+          <img src="assets/workforce-lab-hero.png" alt="Frontline workforce innovation lab visual" />
+          <canvas id="lab3d"></canvas>
+          <div class="visual-caption">
+            <strong>Firewall and translator layer</strong>
+            <span>Expara manages the space between corporate compliance and startup iteration speed.</span>
+          </div>
+        </div>
+      </div>
+
+      <section id="section1">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Section 1</div>
+            <h2>Investment Opportunity Evaluation</h2>
+          </div>
+          <p class="source-note">
+            Target: Kamereo — B2B digital marketplace + integrated cold-chain logistics for Vietnam's HORECA &amp; retail sector. Founded 2018 in HCMC. Evaluated at Pre-Series A with &gt;USD 15M raised to date.
+          </p>
+        </div>
+
+        <div class="grid cols-2" style="margin-bottom: 16px;">
+          <div class="panel">
+            <h3><i data-lucide="building-2"></i> Company Snapshot</h3>
+            <div class="table-wrap">
+              <table>
+                <tbody>
+                  <tr><td><strong>Founded</strong></td><td>2018, Ho Chi Minh City, Vietnam</td></tr>
+                  <tr><td><strong>Founder / CEO</strong></td><td>Taku Tanaka (ex-COO, Pizza 4P's Vietnam)</td></tr>
+                  <tr><td><strong>Business Model</strong></td><td>B2B digital marketplace + integrated cold-chain logistics</td></tr>
+                  <tr><td><strong>Customers</strong></td><td>3,000+ businesses: restaurants, hotels (Park Hyatt, Sofitel), Family Mart, hospitals, schools</td></tr>
+                  <tr><td><strong>Stage at Evaluation</strong></td><td>Pre-Series A (seed-funded, ~2020-2021)</td></tr>
+                  <tr><td><strong>Total Funding</strong></td><td>&gt;USD 15M across Seed (2019) → Series A (USD 4.6M, Jul 2021) → Pre-B (USD 2.1M, Mar 2024) → Series B (USD 7.8M, Dec 2024)</td></tr>
+                  <tr><td><strong>Profitability</strong></td><td>Reached operating profitability in Q1 2023</td></tr>
+                  <tr><td><strong>Employees</strong></td><td>200+ (2024)</td></tr>
+                  <tr><td><strong>Geography</strong></td><td>HCMC &amp; Binh Duong → expanded Hanoi (Dec 2024), future: Central Vietnam</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="answer-card">
+            <div class="pill-row">
+              <span class="pill green">Scale Economies</span>
+              <span class="pill orange">Switching Costs</span>
+              <span class="pill amber">Cornered Resource</span>
+            </div>
+            <h3>Recommendation: Strong Proceed to Due Diligence</h3>
+            <p>
+              Kamereo demonstrates rare convergence: operator-grade founding team, verifiable traction (&gt;300% YoY), profitable unit economics, and two compounding Moats — Scale Economies in cold-chain logistics and Switching Costs through kitchen workflow integration. The Vietnamese HORECA procurement market is a USD 100B+ fragmented opportunity with virtually no dominant digital incumbent.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom: 16px;">
+          <h3><i data-lucide="radar"></i> Analytical Framework: 4Ts + Hamilton Helmer's 7 Powers</h3>
+          <p style="color: #c8d4e1; font-size: 14px; margin-bottom: 14px;">
+            <strong>Why this over alternatives:</strong> SWOT is too static and descriptive. Porter's 5 Forces was designed for mature industries and misses the moat-building potential of network-effect businesses. The 4Ts directly address the four vectors of failure for early-stage ventures, while 7 Powers answers: <em>can this company build a durable economic moat once it reaches scale?</em>
+          </p>
+          <div class="grid cols-4">
+            <div class="stat-card">
+              <div>
+                <div class="label">TEAM</div>
+                <div class="value" style="color: var(--green);">Ex-COO</div>
+              </div>
+              <div class="detail">Taku Tanaka former COO Pizza 4P's, built procurement ops at scale. Understands both buyer and supplier sides. Kaizen-driven culture embedded early.</div>
+            </div>
+            <div class="stat-card">
+              <div>
+                <div class="label">TAM</div>
+                <div class="value" style="color: var(--blue-2);">$100B+</div>
+              </div>
+              <div class="detail">Vietnam F&amp;B market. 600,000+ F&amp;B establishments (GSO 2023). Only ~5% procure digitally. Cold-chain penetration &lt;20% in provincial cities.</div>
+            </div>
+            <div class="stat-card">
+              <div>
+                <div class="label">TECH</div>
+                <div class="value" style="color: var(--amber);">Data Flywheel</div>
+              </div>
+              <div class="detail">Proprietary ordering app + WMS + cold-chain routing engine. Order history → demand forecasting → lower wastage → better supplier terms.</div>
+            </div>
+            <div class="stat-card">
+              <div>
+                <div class="label">TRACTION</div>
+                <div class="value" style="color: var(--orange);">&gt;300%</div>
+              </div>
+              <div class="detail">Avg annual sales growth since 2019. Profitable by Q1 2023. Strategic accounts: Family Mart, Park Hyatt, Sofitel — signals enterprise-grade reliability.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid cols-3" style="margin-bottom: 16px;">
+          <div class="panel soft">
+            <h3><i data-lucide="scale"></i> Scale Economies</h3>
+            <p>Cold-chain logistics CAPEX is fixed — each additional customer/city reduces per-unit delivery cost. HCMC density → profitable, Hanoi expansion already de-risked by hub-and-spoke model.</p>
+          </div>
+          <div class="panel soft">
+            <h3><i data-lucide="lock"></i> Switching Costs</h3>
+            <p>B2B buyers who integrate Kamereo's ordering system into daily kitchen operations face high workflow disruption to switch. ERP-level stickiness without ERP pricing.</p>
+          </div>
+          <div class="panel soft">
+            <h3><i data-lucide="crown"></i> Cornered Resource</h3>
+            <p>Direct relationships with 200+ contract farms. Exclusive or preferred supply agreements create upstream lock-in that pure-marketplace rivals cannot easily replicate.</p>
+          </div>
+        </div>
+
+        <div class="grid cols-3" style="margin-bottom: 16px;">
+          <div class="panel">
+            <h3><i data-lucide="search-check"></i> DD Area 1: Revenue Quality &amp; Cohort Economics</h3>
+            <p style="color: #c8d4e1; font-size: 13px;"><strong>Why critical:</strong> GMV growth at &gt;300% YoY can mask churn beneath new customer acquisition. Net Revenue Retention is the single most predictive metric of a B2B marketplace's long-term LTV.</p>
+            <ul style="margin-top: 10px;">
+              <li>What is 12-month NRR for the SME restaurant cohort? Is expansion revenue driving NRR above 100%?</li>
+              <li>What is fully loaded CAC and Payback Period by acquisition channel? Under 12 months?</li>
+              <li>Share cohort revenue curves for 2020, 2021, 2022 cohorts. Do later cohorts show faster ramp-up?</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3><i data-lucide="banknote"></i> DD Area 2: Capital Efficiency &amp; Working Capital</h3>
+            <p style="color: #c8d4e1; font-size: 13px;"><strong>Why critical:</strong> Kamereo pays suppliers upfront but extends credit to restaurant buyers. If DSO exceeds 45 days across SME base, the company burns cash just to sustain revenue.</p>
+            <ul style="margin-top: 10px;">
+              <li>What is current Burn Multiple? Above 2x at Pre-Series A signals efficiency concerns.</li>
+              <li>Weighted-average DSO across SME vs. chain accounts? Compare to DPO with suppliers.</li>
+              <li>When entering a new city, how does Gross Margin evolve in months 1-12? Positive contribution margin within 9 months?</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3><i data-lucide="link"></i> DD Area 3: Supply-Side Defensibility &amp; Upstream Lock-In</h3>
+            <p style="color: #c8d4e1; font-size: 13px;"><strong>Why critical:</strong> If advantage is primarily price, a well-capitalised entrant can replicate by subsidising suppliers. Durable moat requires contractual exclusivity or data-derived pricing advantage.</p>
+            <ul style="margin-top: 10px;">
+              <li>% of top 50 SKUs from exclusive/preferred partner farms? Average contract duration?</li>
+              <li>Beyond price, what non-monetary value (demand forecasting, harvest planning, advance payments) creates supply-side switching costs?</li>
+              <li>SKU breadth vs. depth strategy: narrowing to high-frequency high-margin categories or broadening as pure GMV play?</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3><i data-lucide="book-open"></i> References &amp; Sources</h3>
+          <div class="pill-row">
+            <span class="pill">Technode Global (Dec 2024)</span>
+            <span class="pill">Tech in Asia (2023)</span>
+            <span class="pill">Quest Ventures (2021)</span>
+            <span class="pill">Vietcetera (Dec 2024)</span>
+            <span class="pill">Vietnam Investment Review (2024)</span>
+            <span class="pill">FedEx Business Stories (2023)</span>
+            <span class="pill">GSO Vietnam (2023)</span>
+            <span class="pill">Helmer, H. (2016) — 7 Powers</span>
+            <span class="pill">Heaptalk (Dec 2024)</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="section2">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Section 2</div>
+            <h2>Market Research & Strategic Analysis</h2>
+          </div>
+          <p class="source-note">
+            Investment theme: B2B AgriFood-Tech and Climate Resiliency infrastructure in Southeast Asia. This section turns the written answer into a market thesis dashboard.
+          </p>
+        </div>
+
+        <div class="answer-card">
+          <div class="pill-row">
+            <span class="pill green">Not overcrowded consumer tech</span>
+            <span class="pill orange">Enterprise-paid B2B2F</span>
+            <span class="pill amber">Pre-Series A entry</span>
+          </div>
+          <h3>Thesis in one sentence</h3>
+          <p>
+            Expara should explore B2B Vertical SaaS and Climate Resiliency infrastructure that turns Southeast Asia's fragmented agricultural supply chain into auditable, financeable and lower-carbon systems of record.
+          </p>
+        </div>
+
+        <div class="grid cols-4" style="margin-top: 16px;">
+          <div class="stat-card">
+            <div>
+              <div class="label">Regional fit</div>
+              <div class="value">100M+</div>
+            </div>
+            <div class="detail">Smallholder farmers exposed to supply-chain and climate volatility.</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="label">Core buyer</div>
+              <div class="value">B2B</div>
+            </div>
+            <div class="detail">FMCGs, exporters, processors and agribusinesses pay for compliance.</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="label">Entry stage</div>
+              <div class="value">&lt;$10M</div>
+            </div>
+            <div class="detail">Pre-Series A valuation filter with enterprise PoC evidence.</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="label">Defensibility</div>
+              <div class="value">ERP</div>
+            </div>
+            <div class="detail">Traceability platforms create switching costs once embedded in workflows.</div>
+          </div>
+        </div>
+
+        <div class="grid cols-2" style="margin-top: 16px;">
+          <div class="panel">
+            <h3><i data-lucide="chart-no-axes-combined"></i> Capital Shift Signal</h3>
+            <div class="chart-box">
+              <canvas id="section2CapitalChart"></canvas>
+            </div>
+          </div>
+          <div class="panel">
+            <h3><i data-lucide="radar"></i> Sub-Segment Attractiveness</h3>
+            <div class="chart-box">
+              <canvas id="section2RadarChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid cols-2" style="margin-top: 16px;">
+          <div class="panel">
+            <h3><i data-lucide="timer-reset"></i> Why Now</h3>
+            <ul>
+              <li><strong>Post-ZIRP discipline:</strong> VC capital has moved away from subsidy-heavy downstream platforms toward infrastructure with real enterprise pain.</li>
+              <li><strong>Climate volatility:</strong> El Nino transitions, flood/drought cycles and yield uncertainty make predictive supply tools less optional.</li>
+              <li><strong>Compliance pressure:</strong> Scope 3 reporting, carbon taxes and import regulations force global buyers to measure suppliers more rigorously.</li>
+              <li><strong>Data dark space:</strong> Fragmented rural procurement creates a gap for startups that can become the operating record between farmers and enterprise buyers.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3><i data-lucide="map"></i> Why Southeast Asia</h3>
+            <ul>
+              <li>Large agricultural base with millions of smallholders and highly fragmented supply chains.</li>
+              <li>Global food-supply relevance creates buyer urgency beyond local consumer demand.</li>
+              <li>Low farm-level willingness to pay makes pure B2C farmer apps weak, but strengthens enterprise-paid B2B2F models.</li>
+              <li>Local workflow complexity gives an edge to regional founders over generic global platforms.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 16px;">
+          <h3><i data-lucide="landmark"></i> Market Drivers, Barriers and Winning Response</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Theme</th>
+                  <th>Driver or Barrier</th>
+                  <th>What Expara Should Look For</th>
+                  <th>Investor Question</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Traceability</strong></td>
+                  <td>FMCGs and exporters need supplier mapping and carbon evidence.</td>
+                  <td>Workflow software that becomes the system of record for procurement, quality and carbon data.</td>
+                  <td>Does the product sit inside a recurring compliance process?</td>
+                </tr>
+                <tr>
+                  <td><strong>Climate resilience</strong></td>
+                  <td>Unpredictable yield and supply shocks create planning risk.</td>
+                  <td>Predictive analytics, IoT, satellite data or biotech that improves supply reliability.</td>
+                  <td>Can the startup prove ROI through lower loss, better yield or supply continuity?</td>
+                </tr>
+                <tr>
+                  <td><strong>Embedded finance</strong></td>
+                  <td>Smallholders are underbanked and difficult to underwrite.</td>
+                  <td>Alternative data underwriting tied to real transaction, weather or crop-performance signals.</td>
+                  <td>Who bears default risk, and does the data improve loss rates?</td>
+                </tr>
+                <tr>
+                  <td><strong>Adoption</strong></td>
+                  <td>Farmers have low willingness to pay and uneven digital literacy.</td>
+                  <td>B2B2F distribution through processors, exporters, co-ops or input suppliers.</td>
+                  <td>Is the economic buyer different from the daily user?</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid cols-2" style="margin-top: 16px;">
+          <div class="panel">
+            <h3><i data-lucide="network"></i> Player Landscape</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Sub-sector</th>
+                    <th>Stage</th>
+                    <th>Core Moat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Koltiva</strong></td>
+                    <td>Supply Chain Traceability</td>
+                    <td>Series A</td>
+                    <td>Network effects from farmer and buyer network.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Kamereo</strong></td>
+                    <td>B2B Sourcing Marketplace</td>
+                    <td>Series B</td>
+                    <td>Scale economies in logistics and procurement.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>eFishery</strong></td>
+                    <td>Aquaculture DeepTech</td>
+                    <td>Unicorn</td>
+                    <td>Hardware plus data lock-in.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <h3><i data-lucide="file-search"></i> Expara Entry Thesis</h3>
+            <ul>
+              <li><strong>Prioritize:</strong> traceability and Scope 3 data platforms, Agri-FinTech, predictive yield/supply tools and climate-resilient input technologies.</li>
+              <li><strong>Back at pre-Series A if:</strong> the startup has at least one enterprise PoC, short time-to-value, domain-heavy founding team and repeatable B2B2F distribution.</li>
+              <li><strong>Avoid:</strong> farmer-paid point solutions with weak monetization, hardware-only models without data lock-in and commodity marketplaces with low margin control.</li>
+              <li><strong>Moat test:</strong> after integration into ERP, procurement or compliance workflows, customer churn should become operationally painful.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 16px;">
+          <h3><i data-lucide="image"></i> Existing Funding Trend Visual</h3>
+          <div style="display:grid;place-items:center;">
+            <img src="assets/funding_trend.png" alt="Capital shift towards upstream AgriFood-Tech" style="width:min(760px,100%);border-radius:8px;border:1px solid var(--line);background:#fff;" />
+          </div>
+        </div>
+      </section>
+
+      <section id="brief">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Assessment Requirement</div>
+            <h2>Question 3 distilled into a deployable concept.</h2>
+          </div>
+          <p class="source-note">
+            Built from the assessment PDF Section 3 and the local master context. Expara positioning is aligned with the official Expara site: venture capital, acceleration, advisory, education, innovation challenges and regional venture services.
+          </p>
+        </div>
+
+        <div class="grid cols-2">
+          <div class="panel">
+            <h3><i data-lucide="clipboard-list"></i> Original Task</h3>
+            <p><strong>Scenario:</strong> WorkForce Corp is a large regional workforce solutions company across manufacturing, logistics and BPO, facing automation, shifting labor regulation and pressure to show workforce development impact.</p>
+            <ul style="margin-top: 12px;">
+              <li>Define program objectives.</li>
+              <li>Specify target startups by stage, focus area and capability.</li>
+              <li>Lay out activities and phases from launch to conclusion.</li>
+              <li>Measure success for WorkForce Corp and startups.</li>
+              <li>Describe Expara's role in design and execution.</li>
+            </ul>
+          </div>
+
+          <div class="answer-card">
+            <div class="pill-row">
+              <span class="pill green">Venture Client Lab</span>
+              <span class="pill orange">Paid PoC</span>
+              <span class="pill amber">Contract Day</span>
+            </div>
+            <h3>Strategic answer thesis</h3>
+            <p>
+              WorkForce 2.0 should reject the mentor-heavy accelerator format and operate as a venture client lab: WorkForce Corp pays seed to pre-Series A startups to solve validated operational problems in live facilities, while Expara designs the sandbox, manages compliance risk, and converts pilot proof into commercial contracts.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid cols-4" style="margin-top: 16px;">
+          <div class="stat-card">
+            <div>
+              <div class="label">Corporate outcome</div>
+              <div class="value">>40%</div>
+            </div>
+            <div class="detail">Pilot-to-SLA conversion target from cohort close.</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="label">Startup outcome</div>
+              <div class="value">$ARR</div>
+            </div>
+            <div class="detail">Revenue attributable to WorkForce Corp, not only exposure.</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="label">Internal capability</div>
+              <div class="value">1</div>
+            </div>
+            <div class="detail">Permanent pipeline for evaluating and contracting workforce tech.</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="label">Startup filter</div>
+              <div class="value">$5-15K</div>
+            </div>
+            <div class="detail">Nominal paid pilot fee per startup to enforce seriousness.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="framework">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Operating Framework</div>
+            <h2>Problem-first, paid-pilot, contract-oriented.</h2>
+          </div>
+          <p class="source-note">
+            The model matches Expara's edge: early-stage investing plus venture services execution. It produces measurable corporate innovation and commercial traction for startups.
+          </p>
+        </div>
+
+        <div class="flow">
+          <div class="flow-step hot">
+            <strong>Problem Sourcing</strong>
+            <span>Interview plant managers and ops leads before sourcing startups. Selection starts from operational pain.</span>
+          </div>
+          <div class="flow-step">
+            <strong>Sandbox</strong>
+            <span>Anonymized API data, pre-approved security rules, template PoC contracts and IP boundaries.</span>
+          </div>
+          <div class="flow-step hot">
+            <strong>Paid PoC</strong>
+            <span>Each selected startup runs a live pilot in 2-3 facilities with weekly KPI review.</span>
+          </div>
+          <div class="flow-step">
+            <strong>Contract Day</strong>
+            <span>Validated startups move into SLA term-sheet discussions. No audience voting, no vanity trophies.</span>
+          </div>
+          <div class="flow-step hot">
+            <strong>Scale Playbook</strong>
+            <span>Winners deploy across 10+ facilities within 12 months and feed an internal procurement pipeline.</span>
+          </div>
+        </div>
+
+        <div class="grid cols-2" style="margin-top: 16px;">
+          <div class="panel">
+            <h3><i data-lucide="target"></i> Target Startup Profile</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>Requirement</th>
+                    <th>Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Stage</strong></td>
+                    <td>Seed to pre-Series A, revenue-generating, at least one paying customer.</td>
+                    <td>Early enough for Expara value creation, mature enough for facility deployment.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Focus</strong></td>
+                    <td>Blue-collar FinTech, AI micro-learning, shift and compliance HR-tech.</td>
+                    <td>Directly maps to attrition, productivity and regulatory pain.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Capability</strong></td>
+                    <td>Mobile-first, WhatsApp/Zalo-native, multi-market localization, audit logs.</td>
+                    <td>Frontline workers do not have desktop workflows; compliance must be defensible.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Commercial behavior</strong></td>
+                    <td>Must accept paid PoC, weekly check-ins and KPI-based continuation gates.</td>
+                    <td>Filters for founders seeking customers, not press coverage.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3><i data-lucide="badge-check"></i> Selection Scorecard</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Criterion</th>
+                    <th>Weight</th>
+                    <th>Passing Evidence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Problem Fit</strong></td>
+                    <td>30%</td>
+                    <td>Product maps to one of WorkForce Corp's validated pain points.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Deployment Readiness</strong></td>
+                    <td>25%</td>
+                    <td>Can integrate in under 30 days and deploy in 2-3 facilities.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Worker Adoption</strong></td>
+                    <td>20%</td>
+                    <td>Mobile-first UX, low training burden, clear worker benefit.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Compliance Resilience</strong></td>
+                    <td>15%</td>
+                    <td>Data minimization, consent flows, audit trail and local regulation awareness.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Commercial Upside</strong></td>
+                    <td>10%</td>
+                    <td>Clear pricing path from PoC to SLA and regional expansion.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 16px;">
+          <h3><i data-lucide="users-round"></i> Expara RACI</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Workstream</th>
+                  <th>Expara</th>
+                  <th>WorkForce Corp</th>
+                  <th>Startups</th>
+                  <th>Core Output</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Problem statement facilitation</strong></td>
+                  <td>Accountable</td>
+                  <td>Consulted</td>
+                  <td>Informed</td>
+                  <td>5-7 ranked, KPI-ready problem briefs.</td>
+                </tr>
+                <tr>
+                  <td><strong>Sourcing and diligence</strong></td>
+                  <td>Accountable</td>
+                  <td>Consulted</td>
+                  <td>Responsible for data room</td>
+                  <td>8-10 selected startups plus 3 backups.</td>
+                </tr>
+                <tr>
+                  <td><strong>Sandbox and legal/IP</strong></td>
+                  <td>Accountable</td>
+                  <td>Responsible for data approval</td>
+                  <td>Consulted</td>
+                  <td>Signed PoC terms, security checklist, anonymized data access.</td>
+                </tr>
+                <tr>
+                  <td><strong>Pilot governance</strong></td>
+                  <td>Responsible</td>
+                  <td>Responsible at facility level</td>
+                  <td>Responsible for deployment</td>
+                  <td>Weekly KPI scorecards and issue escalation log.</td>
+                </tr>
+                <tr>
+                  <td><strong>Commercial conversion</strong></td>
+                  <td>Accountable as mediator</td>
+                  <td>Responsible for procurement</td>
+                  <td>Responsible for proposal</td>
+                  <td>SLA terms, LOIs and scale-up scope.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="timeline">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Assumed Timeline</div>
+            <h2>Pre-program alignment to post-program contract close.</h2>
+          </div>
+          <p class="source-note">
+            Assumption: internal scoping starts on May 11, 2026; cohort kickoff is July 6, 2026; Contract Day is October 13, 2026; SLA close window ends November 12, 2026.
+          </p>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timebox">
+              <strong>May 11 - Jul 5</strong>
+              <span>Weeks -8 to 0</span>
+            </div>
+            <div class="phasebox blue">
+              <strong>Pre-Program: Alignment, Sourcing and Sandbox</strong>
+              <span>Interview 10-15 facility leaders, publish problem statements, open application funnel, approve pilot budget and launch anonymized API sandbox.</span>
+            </div>
+            <div class="gatebox"><strong>Gate</strong> C-suite sponsor, ops sponsor, pilot fee budget and data sandbox approved.</div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timebox">
+              <strong>Jul 6 - Aug 4</strong>
+              <span>Days 1-30</span>
+            </div>
+            <div class="phasebox">
+              <strong>Month 1: Problem Deep-Dive and Integration Planning</strong>
+              <span>Match startups to facilities, run integration workshops, set KPI baselines, clear security and sign one-page pilot scorecards.</span>
+            </div>
+            <div class="gatebox"><strong>Gate</strong> No KPI sheet and no IT sign-off means no pilot start.</div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timebox">
+              <strong>Aug 5 - Oct 3</strong>
+              <span>Days 31-90</span>
+            </div>
+            <div class="phasebox orange">
+              <strong>Months 2-3: Live Paid PoC Sprints</strong>
+              <span>Deploy each startup in 2-3 facilities, track weekly metrics, run Day 60 go-adjust-exit review and preserve a structured off-ramp.</span>
+            </div>
+            <div class="gatebox"><strong>Gate</strong> Day 60 evidence must show adoption, impact signal and manageable integration risk.</div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timebox">
+              <strong>Oct 4 - Oct 13</strong>
+              <span>Days 91-100</span>
+            </div>
+            <div class="phasebox amber">
+              <strong>Month 4: Contract Day and Strategic Demo Day</strong>
+              <span>Morning closed-door SLA negotiation; afternoon partnership showcase; evening awards tied to deployability, worker impact and compliance readiness.</span>
+            </div>
+            <div class="gatebox"><strong>Gate</strong> LOIs or term-sheet paths for validated startups within 30 days.</div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timebox">
+              <strong>Oct 14 - Nov 12</strong>
+              <span>Days 101-130</span>
+            </div>
+            <div class="phasebox blue">
+              <strong>Post-Program: Contract Close and Impact Report</strong>
+              <span>Execute SLA contracts, publish anonymized impact report, and hand WorkForce Corp an internal venture-client playbook.</span>
+            </div>
+            <div class="gatebox"><strong>Gate</strong> Cohort retrospective and 12-month deployment roadmap for 10+ facilities.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="content">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Program Content</div>
+            <h2>What happens inside the lab.</h2>
+          </div>
+          <p class="source-note">
+            The program is designed around hard operating problems, weekly data review and quantified worker impact.
+          </p>
+        </div>
+
+        <div class="grid cols-3">
+          <div class="panel soft">
+            <h3><i data-lucide="wallet-cards"></i> Blue-Collar FinTech</h3>
+            <p>Earned wage access, financial wellness nudges, savings products and responsible credit scoring for shift workers.</p>
+            <div class="pill-row" style="margin-top: 12px;">
+              <span class="pill green">Retention</span>
+              <span class="pill">Wage stress</span>
+              <span class="pill">Payroll data</span>
+            </div>
+          </div>
+          <div class="panel soft">
+            <h3><i data-lucide="messages-square"></i> AI Micro-Learning</h3>
+            <p>WhatsApp/Zalo-native reskilling, bite-sized safety training, AI coaching and skill assessment without desktop dependency.</p>
+            <div class="pill-row" style="margin-top: 12px;">
+              <span class="pill orange">Mobile-first</span>
+              <span class="pill">Upskilling</span>
+              <span class="pill">Safety</span>
+            </div>
+          </div>
+          <div class="panel soft">
+            <h3><i data-lucide="calendar-check-2"></i> Shift and Compliance HR-Tech</h3>
+            <p>Scheduling automation, overtime controls, multi-market labor law tracking and audit-ready compliance reporting.</p>
+            <div class="pill-row" style="margin-top: 12px;">
+              <span class="pill amber">Compliance</span>
+              <span class="pill">Scheduling</span>
+              <span class="pill">Admin hours</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid cols-2" style="margin-top: 16px;">
+          <div class="panel">
+            <h3><i data-lucide="activity"></i> KPI Architecture</h3>
+            <div class="chart-box">
+              <canvas id="kpiChart"></canvas>
+            </div>
+          </div>
+          <div class="panel">
+            <h3><i data-lucide="map-pinned"></i> Facility Deployment Assumption</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Market</th>
+                    <th>Facilities</th>
+                    <th>Primary Use Case</th>
+                    <th>Control Site</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Vietnam</strong></td>
+                    <td>3</td>
+                    <td>Zalo-native micro-learning and shift scheduling</td>
+                    <td>1 matched plant</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Thailand</strong></td>
+                    <td>2</td>
+                    <td>Compliance automation and overtime controls</td>
+                    <td>1 logistics site</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Malaysia</strong></td>
+                    <td>2</td>
+                    <td>Earned wage access and financial wellness</td>
+                    <td>1 manufacturing site</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Indonesia</strong></td>
+                    <td>2</td>
+                    <td>Worker onboarding and training completion</td>
+                    <td>1 BPO site</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Philippines</strong></td>
+                    <td>1+</td>
+                    <td>BPO productivity and attrition analytics</td>
+                    <td>Remote team baseline</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 16px;">
+          <h3><i data-lucide="calendar-days"></i> 100-Day Sprint Cadence</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Week</th>
+                  <th>Startup Work</th>
+                  <th>WorkForce Corp Work</th>
+                  <th>Expara Control Point</th>
+                  <th>Deliverable</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1-2</strong></td>
+                  <td>Problem mapping, product fit workshop, integration discovery.</td>
+                  <td>Facility data handoff, manager availability, security review.</td>
+                  <td>Translate pain points into measurable KPIs.</td>
+                  <td>Signed KPI sheet and pilot scope.</td>
+                </tr>
+                <tr>
+                  <td><strong>3-4</strong></td>
+                  <td>Sandbox testing, worker journey adaptation, onboarding materials.</td>
+                  <td>Control-site baseline and worker consent workflow.</td>
+                  <td>Approve go-live readiness and issue log.</td>
+                  <td>Go-live checklist.</td>
+                </tr>
+                <tr>
+                  <td><strong>5-8</strong></td>
+                  <td>Deploy pilot, iterate weekly, capture usage and impact data.</td>
+                  <td>Plant managers validate adoption and operational friction.</td>
+                  <td>Weekly scorecard and escalation firewall.</td>
+                  <td>Day 60 go-adjust-exit decision.</td>
+                </tr>
+                <tr>
+                  <td><strong>9-12</strong></td>
+                  <td>Refine workflows, expand to second/third facility, prepare scale proposal.</td>
+                  <td>Procurement and legal pre-read for validated startups.</td>
+                  <td>Commercial negotiation coaching.</td>
+                  <td>Contract Day result pack.</td>
+                </tr>
+                <tr>
+                  <td><strong>13-14</strong></td>
+                  <td>Present validated evidence, agree SLA terms, join partner showcase.</td>
+                  <td>C-suite decision, procurement path and scale owner.</td>
+                  <td>Run Contract Day and Demo Day 2.0.</td>
+                  <td>LOIs, awards and 12-month deployment roadmap.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="demo-day">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Strategic Demo Day</div>
+            <h2>Contract Day in the morning. Partnership marketplace by afternoon.</h2>
+          </div>
+          <p class="source-note">
+            The public-facing finish should promote WorkForce Corp and Expara while creating commercial connection points and meaningful awards for startups.
+          </p>
+        </div>
+
+        <div class="event-hero">
+          <img src="assets/contract-day-networking.png" alt="Contract Day networking visual" />
+          <div class="event-copy">
+            <div class="pill-row">
+              <span class="pill green">Closed-door SLA rooms</span>
+              <span class="pill orange">Partner showcase</span>
+              <span class="pill amber">Awards with utility</span>
+            </div>
+            <h3>Demo Day 2.0: Proof, partners and prizes.</h3>
+            <p>
+              The day converts validated pilots into contracts, then opens the room to strategic partners who can help winners scale: banks, insurers, telcos, training institutions, industrial parks, HR associations and government workforce bodies.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid cols-2">
+          <div class="panel">
+            <h3><i data-lucide="clock-3"></i> Full-Day Rundown</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Session</th>
+                    <th>Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>08:30</strong></td>
+                    <td>Private arrival and deal room setup</td>
+                    <td>Separate procurement, legal and founder rooms for SLA discussions.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>09:00</strong></td>
+                    <td>Closed results briefing</td>
+                    <td>Expara presents validated KPI evidence to WorkForce Corp C-suite.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>10:15</strong></td>
+                    <td>SLA term-sheet rooms</td>
+                    <td>Startup founder, WorkForce procurement and Expara mediator align scope, price and rollout.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>12:15</strong></td>
+                    <td>LOI and award shortlist lock</td>
+                    <td>Validated outcomes only; no popularity voting.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>13:30</strong></td>
+                    <td>Public Impact Showcase</td>
+                    <td>Promote WorkForce Corp and Expara as operators of measurable workforce innovation.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>15:00</strong></td>
+                    <td>Partner networking pods</td>
+                    <td>Curated meetings with insurers, banks, telcos, industrial parks and training partners.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>16:45</strong></td>
+                    <td>Awards and partner commitments</td>
+                    <td>Prizes are implementation resources: paid pilots, data access, distribution or advisory credits.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>18:00</strong></td>
+                    <td>Founders and operators dinner</td>
+                    <td>Relationship-building for Cohort 2 and regional expansion.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3><i data-lucide="award"></i> Awards with Real Value</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Award</th>
+                    <th>Selection Basis</th>
+                    <th>Prize Design</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Most Deployable Solution</strong></td>
+                    <td>Fastest compliant integration and user adoption.</td>
+                    <td>Fast-track SLA negotiation and 3-facility rollout.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Worker Impact Prize</strong></td>
+                    <td>Strongest measurable worker benefit.</td>
+                    <td>Co-funded expansion pilot with worker engagement budget.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Compliance-Ready Award</strong></td>
+                    <td>Best audit trail and multi-market regulatory readiness.</td>
+                    <td>Legal review credits and HR association endorsement path.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Financial Wellness Prize</strong></td>
+                    <td>Clear retention or absenteeism impact from wage/finance tools.</td>
+                    <td>Banking or insurer partner distribution sandbox.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Expara Scale Award</strong></td>
+                    <td>Most venture-backable path after WorkForce Corp traction.</td>
+                    <td>Investor office hours, pitch refinement and warm VC intros.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="checklist">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Execution Checklist</div>
+            <h2>Tasks, staffing and materials by phase.</h2>
+          </div>
+          <p class="source-note">
+            Checkboxes persist in the browser so the dashboard can function as a lightweight operating board.
+          </p>
+        </div>
+
+        <div class="check-grid" id="checkGrid"></div>
+
+        <div class="panel" style="margin-top: 16px;">
+          <h3><i data-lucide="package-check"></i> Resource Plan</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phase</th>
+                  <th>Core Tasks</th>
+                  <th>People Needed</th>
+                  <th>Tools and Materials</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Pre-Program</strong></td>
+                  <td>Problem interviews, application page, sourcing brief, data sandbox and pilot fee approval.</td>
+                  <td>Expara program lead, investment analyst, WorkForce C-suite sponsor, plant managers, IT/security, legal.</td>
+                  <td>Interview guide, NDA, scoring sheet, applicant CRM, problem statement deck, sandbox dataset.</td>
+                </tr>
+                <tr>
+                  <td><strong>Month 1</strong></td>
+                  <td>Kickoff, startup-facility matching, KPI baselines, integration planning and worker consent flows.</td>
+                  <td>Startup founders, facility managers, HR ops, IT integration owner, Expara PMO.</td>
+                  <td>KPI sheet, pilot contract, security checklist, worker comms kit, onboarding script.</td>
+                </tr>
+                <tr>
+                  <td><strong>Months 2-3</strong></td>
+                  <td>Live pilots, weekly scorecards, Day 60 review, off-ramp and adjustment sprints.</td>
+                  <td>Facility champions, frontline worker reps, startup customer success, Expara compliance mediator.</td>
+                  <td>Usage dashboard, issue log, consent tracker, control-site baseline, meeting cadence template.</td>
+                </tr>
+                <tr>
+                  <td><strong>Month 4</strong></td>
+                  <td>Result pack, SLA term sheets, Demo Day 2.0, partner meetings and awards.</td>
+                  <td>WorkForce procurement, legal, C-suite, strategic partners, investors, Expara negotiation coach.</td>
+                  <td>Term sheet template, results deck, media kit, award criteria, partner meeting agenda.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="risk">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Risk Management</div>
+            <h2>Known failure modes are designed into the governance model.</h2>
+          </div>
+          <p class="source-note">
+            The highest risks are corporate integration blockage, sponsor drift and worker adoption resistance. Each receives a pre-committed mitigation protocol.
+          </p>
+        </div>
+
+        <div class="grid cols-2">
+          <div class="panel">
+            <h3><i data-lucide="chart-scatter"></i> Risk Heatmap</h3>
+            <div class="chart-box">
+              <canvas id="riskChart"></canvas>
+            </div>
+          </div>
+          <div class="panel">
+            <h3><i data-lucide="shield-check"></i> Risk Register</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Risk</th>
+                    <th>L/I</th>
+                    <th>Trigger</th>
+                    <th>Mitigation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>IT blocks integration late</strong></td>
+                    <td>H/H</td>
+                    <td>No security sign-off by Day 14.</td>
+                    <td>Pre-approved sandbox, integration checklist before pilot go-live and Expara escalation path.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Corporate sponsor drift</strong></td>
+                    <td>M/H</td>
+                    <td>Sponsor misses two governance meetings.</td>
+                    <td>Two-sponsor structure: C-suite plus operations owner, with board-level memo.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Worker resistance</strong></td>
+                    <td>M/H</td>
+                    <td>Adoption under 35% after two weeks.</td>
+                    <td>Worker rep involved; frame around worker benefit; consent-based data collection only.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Startup over-promises</strong></td>
+                    <td>M/M</td>
+                    <td>Founder self-reported metrics differ from facility logs.</td>
+                    <td>Expara owns KPI collection and presents results independently.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>IP or data dispute</strong></td>
+                    <td>L/H</td>
+                    <td>Startup requests model training rights on raw worker data.</td>
+                    <td>Sandbox agreement: product IP stays with startup, pilot data stays with WorkForce Corp.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="brand">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Theme and Visual System</div>
+            <h2>Expara-coded, workforce-specific, premium but operational.</h2>
+          </div>
+          <p class="source-note">
+            Official Expara references: <a href="https://www.expara.com/" target="_blank" rel="noreferrer">Expara home</a> and official logo asset. Program palette extends the logo's blue with human orange, circuit green and amber signal accents.
+          </p>
+        </div>
+
+        <div class="grid cols-2">
+          <div class="panel">
+            <h3><i data-lucide="badge"></i> Logo and Lockup Rules</h3>
+            <div class="brand-logo" style="margin-bottom: 16px;">
+              <img src="assets/expara-logo.jpg" alt="Expara logo" />
+            </div>
+            <ul>
+              <li>Use the official Expara logo on white or warm-white background only.</li>
+              <li>Do not recolor or place effects on the Expara mark; create the WorkForce 2.0 lockup beside it.</li>
+              <li>Clear space: keep at least the height of the blue icon around the logo.</li>
+              <li>Program lockup: Expara x WorkForce Corp above "WorkForce 2.0: Human-in-the-Loop Automation Labs".</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3><i data-lucide="type"></i> Typography and Motion</h3>
+            <ul>
+              <li><strong>Display:</strong> Manrope 700-800 for strategic headers and KPI numbers.</li>
+              <li><strong>Body/UI:</strong> Inter 400-700 for dense dashboard text, tables and operating details.</li>
+              <li><strong>Motion:</strong> slow 3D node network, floating contract cards and subtle KPI chart animation.</li>
+              <li><strong>Visual rule:</strong> no cartoon robots; humans remain central, automation stays in the background layer.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="swatch-grid" style="margin-top: 16px;">
+          <div class="swatch">
+            <div class="swatch-color" style="background: #07111f;"></div>
+            <div class="swatch-text"><strong>Night Ink</strong><span>#07111F</span><span>Primary BG</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #2368a9;"></div>
+            <div class="swatch-text"><strong>Expara Blue</strong><span>#2368A9</span><span>Logo cue</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #15c98f;"></div>
+            <div class="swatch-text"><strong>Circuit Green</strong><span>#15C98F</span><span>Tech/growth</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #ff7a3d;"></div>
+            <div class="swatch-text"><strong>Human Orange</strong><span>#FF7A3D</span><span>People/urgency</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: #f6b849;"></div>
+            <div class="swatch-text"><strong>Amber Signal</strong><span>#F6B849</span><span>Milestones</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="marketing">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Marketing Campaign</div>
+            <h2>Recruit startups, align operators and turn impact into reputation.</h2>
+          </div>
+          <p class="source-note">
+            Campaign objective: position Expara and WorkForce Corp as the most serious customer-backed workforce technology platform in Southeast Asia.
+          </p>
+        </div>
+
+        <div class="marketing-grid">
+          <div class="panel">
+            <h3><i data-lucide="message-circle"></i> Campaign Core Message</h3>
+            <p class="quote">"100 days. Real workers. Real facilities. Real contracts."</p>
+            <div class="mini-meta">
+              <span>Primary audience: seed/pre-A startups</span>
+              <span>Secondary: WorkForce Corp operators</span>
+              <span>External: VCs and partners</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3><i data-lucide="line-chart"></i> Campaign Funnel</h3>
+            <div class="chart-box">
+              <canvas id="funnelChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 16px;">
+          <h3><i data-lucide="radio"></i> Channel Plan</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timing</th>
+                  <th>Channel</th>
+                  <th>Content</th>
+                  <th>KPI</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Weeks -12 to -8</strong></td>
+                  <td>LinkedIn thought leadership</td>
+                  <td>Series: why demo-day accelerators fail enterprises; what SEA factory floors actually need.</td>
+                  <td>500+ qualified views, 80+ warm leads.</td>
+                </tr>
+                <tr>
+                  <td><strong>Weeks -10 to -6</strong></td>
+                  <td>VC and accelerator referral loop</td>
+                  <td>Send problem statements to SEA VCs, alumni networks and sector-specific communities.</td>
+                  <td>40% of top applicants from referrals.</td>
+                </tr>
+                <tr>
+                  <td><strong>Week -8</strong></td>
+                  <td>Problem Statement Drop</td>
+                  <td>Landing page with validated pain points, paid PoC terms and clear apply criteria.</td>
+                  <td>50-60 quality applications.</td>
+                </tr>
+                <tr>
+                  <td><strong>During pilots</strong></td>
+                  <td>Internal WorkForce Corp comms</td>
+                  <td>One-page facility briefing, worker FAQ, manager dashboard and named Expara contact.</td>
+                  <td>90% manager attendance, fewer than 5 unresolved objections.</td>
+                </tr>
+                <tr>
+                  <td><strong>Post-program</strong></td>
+                  <td>Impact report and partner PR</td>
+                  <td>"What 100 days in SEA facilities taught us about human-in-the-loop automation."</td>
+                  <td>Cohort 2 waitlist, media mentions, strategic partner commitments.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="section4">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Section 4</div>
+            <h2>Mindset & Approach</h2>
+          </div>
+          <p class="source-note">
+            Short-answer questions reframed as a practical analyst operating system: prioritization, Southeast Asia judgment, research discipline, persuasion and continuous learning.
+          </p>
+        </div>
+
+        <div class="answer-card">
+          <div class="pill-row">
+            <span class="pill green">Mental models</span>
+            <span class="pill orange">VC judgment</span>
+            <span class="pill amber">Execution behavior</span>
+          </div>
+          <h3>Candidate positioning</h3>
+          <p>
+            The through-line is simple: an Expara analyst should be structured under pressure, skeptical of consensus, close to operating signals, persuasive with risk-aware recommendations and fast at updating beliefs.
+          </p>
+        </div>
+
+        <div class="grid cols-3" style="margin-top: 16px;">
+          <div class="panel soft">
+            <h3><i data-lucide="split"></i> Prioritization</h3>
+            <p><strong>Mental model:</strong> Eisenhower Matrix plus Manager/Maker Schedule.</p>
+            <p style="margin-top: 8px;">High-impact, irreversible or deadline-sensitive work gets protected deep-work time. Low-ROI formatting, nice-to-have research and reactive updates are batched.</p>
+          </div>
+          <div class="panel soft">
+            <h3><i data-lucide="map-pinned"></i> SEA VC View</h3>
+            <p><strong>Mental model:</strong> Fragmentation is a Feature, not a Bug.</p>
+            <p style="margin-top: 8px;">Southeast Asia rewards founders who understand local workflows, regulation, trust networks and distribution better than generic global platforms.</p>
+          </div>
+          <div class="panel soft">
+            <h3><i data-lucide="database-zap"></i> Research</h3>
+            <p><strong>Mental model:</strong> Information Diet plus Alternative Data Signals.</p>
+            <p style="margin-top: 8px;">Reports create vocabulary; operating signals create conviction. Hiring, product releases, app reviews, S-1s and customer complaints help challenge consensus.</p>
+          </div>
+        </div>
+
+        <div class="grid cols-2" style="margin-top: 16px;">
+          <div class="panel">
+            <h3><i data-lucide="brain-circuit"></i> Analyst Signal Map</h3>
+            <div class="chart-box">
+              <canvas id="section4SignalChart"></canvas>
+            </div>
+          </div>
+          <div class="panel">
+            <h3><i data-lucide="rss"></i> Information Diet Stack</h3>
+            <div class="chart-box">
+              <canvas id="section4InfoChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top: 16px;">
+          <h3><i data-lucide="messages-square"></i> Short Answers</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>Mental Model</th>
+                  <th>Answer Summary</th>
+                  <th>What It Signals</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Competing priorities</strong></td>
+                  <td>Eisenhower Matrix + Manager/Maker Schedule</td>
+                  <td>I separate decisions by impact, reversibility and deadline risk, then protect deep maker time for analysis while batching updates and quick fixes.</td>
+                  <td>Can preserve judgment quality under pressure, not just complete tasks.</td>
+                </tr>
+                <tr>
+                  <td><strong>2. SEA VC landscape</strong></td>
+                  <td>Fragmentation is a Feature, not a Bug</td>
+                  <td>Southeast Asia's complexity creates room for local champions in vertical SaaS, embedded finance, compliance automation and B2B infrastructure.</td>
+                  <td>Understands why regional nuance can become a moat.</td>
+                </tr>
+                <tr>
+                  <td><strong>3. Staying informed</strong></td>
+                  <td>Information Diet + Alternative Data Signals</td>
+                  <td>I combine regional VC sources, global filings and bottom-up signals such as hiring, GitHub, app reviews, product launches and customer complaints.</td>
+                  <td>Does not outsource conviction to headlines.</td>
+                </tr>
+                <tr>
+                  <td><strong>4. Skeptical audience</strong></td>
+                  <td>Steel-manning + Minto Pyramid</td>
+                  <td>I present the conclusion first, make the strongest version of the downside, then show the evidence that changes expected value.</td>
+                  <td>Builds trust by showing risk clarity before upside advocacy.</td>
+                </tr>
+                <tr>
+                  <td><strong>5. Continuous learning</strong></td>
+                  <td>Learn to Unlearn + T-shaped Mental Models</td>
+                  <td>I keep strong opinions weakly held, go deep in unit economics and diligence, and stay broad across technology, psychology, regulation and GTM models.</td>
+                  <td>Treats intellectual honesty as risk management.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid cols-2" style="margin-top: 16px;">
+          <div class="panel">
+            <h3><i data-lucide="presentation"></i> Skeptical Audience Playbook</h3>
+            <ul>
+              <li><strong>Start with the recommendation:</strong> avoid burying the decision in background detail.</li>
+              <li><strong>Steel-man the downside:</strong> state revenue quality, cash conversion, competitive and execution risks better than the audience expects.</li>
+              <li><strong>Group evidence:</strong> use Minto logic: traction quality, unit economics, defensibility and founder execution.</li>
+              <li><strong>Close with the decision gate:</strong> explain what evidence would change the recommendation.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3><i data-lucide="graduation-cap"></i> Learning System</h3>
+            <ul>
+              <li><strong>Depth:</strong> unit economics, market structure, diligence questions and founder assessment.</li>
+              <li><strong>Breadth:</strong> AI, regulation, behavioral psychology, distribution and category design.</li>
+              <li><strong>Review loop:</strong> revisit old theses when new data emerges, especially when market conditions change.</li>
+              <li><strong>Operating principle:</strong> update faster than the market narrative.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="submission">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Word Submission</div>
+            <h2>Concise 1-2 page answer for the assessment.</h2>
+          </div>
+          <p class="source-note">
+            The Word file keeps only the essential answer within the requested page budget. The dashboard carries the extended operating details.
+          </p>
+        </div>
+
+        <div class="grid cols-2">
+          <div class="panel">
+            <h3><i data-lucide="file-text"></i> Submission Structure</h3>
+            <ul>
+              <li>Opening thesis and program objectives.</li>
+              <li>Target startup profile and priority verticals.</li>
+              <li>100-day phase model from problem sourcing to Contract Day.</li>
+              <li>Success metrics for WorkForce Corp and startups.</li>
+              <li>Expara role as firewall, translator and commercial conversion partner.</li>
+            </ul>
+            <a class="doc-link" href="javascript:void(0)" onclick="window.print()"><i data-lucide="file-down"></i> Export PDF (all sections)</a>
+          </div>
+          <div class="panel">
+            <h3><i data-lucide="check-circle-2"></i> Standout Angles</h3>
+            <ul>
+              <li>Reframes the assignment from accelerator design to venture client execution.</li>
+              <li>Makes paid PoC non-negotiable to force corporate seriousness.</li>
+              <li>Adds control sites and attrition delta rather than vanity startup engagement metrics.</li>
+              <li>Turns Demo Day into Contract Day plus partner marketplace and useful awards.</li>
+              <li>Builds permanent procurement capability inside WorkForce Corp.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const checklists = [
+      {
+        title: "Pre-Program",
+        items: [
+          ["Confirm C-suite and ops sponsors", "Owner: Expara lead + WorkForce CEO office"],
+          ["Run 10-15 plant manager interviews", "Owner: Expara analyst + ops leads"],
+          ["Publish 5-7 problem statements", "Materials: problem brief, scoring rubric"],
+          ["Approve pilot fee budget", "Materials: finance memo, PoC fee policy"],
+          ["Open anonymized API sandbox", "Owner: WorkForce IT + Expara PMO"],
+          ["Select 8-10 startups plus waitlist", "Materials: diligence tracker, founder calls"]
+        ]
+      },
+      {
+        title: "Month 1",
+        items: [
+          ["Run kickoff and facility matching", "People: founders, managers, IT, legal"],
+          ["Sign paid PoC agreements", "Materials: PoC contract, IP sandbox"],
+          ["Set baseline KPIs and controls", "Materials: baseline data pack"],
+          ["Clear IT and security go-live", "Materials: integration checklist"],
+          ["Prepare worker comms kit", "People: HR, worker rep, Expara PMO"],
+          ["Lock weekly check-in cadence", "Materials: scorecard template"]
+        ]
+      },
+      {
+        title: "Months 2-3",
+        items: [
+          ["Deploy live pilots in 2-3 facilities", "Owner: startup CS + facility champion"],
+          ["Track adoption, productivity and admin hours", "Materials: KPI dashboard"],
+          ["Run weekly issue escalation", "Owner: Expara firewall lead"],
+          ["Hold Day 60 go-adjust-exit review", "People: C-suite, ops, Expara"],
+          ["Execute pivot sprint for adjust teams", "Materials: 2-week action plan"],
+          ["Prepare commercial scale proposal", "Owner: founder + Expara coach"]
+        ]
+      },
+      {
+        title: "Month 4 + Post",
+        items: [
+          ["Prepare validated result pack", "Owner: Expara analyst"],
+          ["Run SLA term-sheet rooms", "People: procurement, legal, founders"],
+          ["Host Demo Day 2.0 showcase", "Materials: media kit, partner agenda"],
+          ["Award implementation prizes", "People: partner judges, Expara"],
+          ["Close LOIs within 30 days", "Owner: WorkForce procurement"],
+          ["Publish anonymized impact report", "Materials: results deck, PR brief"]
+        ]
+      }
+    ];
+
+    const checkGrid = document.getElementById("checkGrid");
+    checklists.forEach((column, columnIndex) => {
+      const columnEl = document.createElement("div");
+      columnEl.className = "check-column";
+      columnEl.innerHTML = `<h3>${column.title}</h3>`;
+      column.items.forEach((item, itemIndex) => {
+        const key = `wf20-check-${columnIndex}-${itemIndex}`;
+        const row = document.createElement("div");
+        row.className = "check-item";
+        const done = localStorage.getItem(key) === "1";
+        row.innerHTML = `
+          <button class="check-box ${done ? "done" : ""}" type="button" aria-label="Toggle checklist item">
+            <i data-lucide="check"></i>
+          </button>
+          <div class="check-text"><strong>${item[0]}</strong><span>${item[1]}</span></div>
+        `;
+        const box = row.querySelector(".check-box");
+        box.addEventListener("click", () => {
+          box.classList.toggle("done");
+          localStorage.setItem(key, box.classList.contains("done") ? "1" : "0");
+        });
+        columnEl.appendChild(row);
+      });
+      checkGrid.appendChild(columnEl);
+    });
+
+    const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+    const sections = navLinks.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`));
+      });
+    }, { rootMargin: "-20% 0px -68% 0px", threshold: 0.01 });
+    sections.forEach((section) => observer.observe(section));
+
+    function buildCharts() {
+      const chartColor = "#cbd6e3";
+      const gridColor = "rgba(255,255,255,0.08)";
+
+      new Chart(document.getElementById("section2CapitalChart"), {
+        type: "bar",
+        data: {
+          labels: ["Downstream Food Delivery / e-Grocers", "Upstream Ag-Biotech / Climate / Farm Tech"],
+          datasets: [
+            {
+              label: "2021-2022 Funding %",
+              data: [75, 25],
+              backgroundColor: "rgba(154,168,184,0.78)",
+              borderRadius: 6
+            },
+            {
+              label: "2025-2026 Funding %",
+              data: [20, 80],
+              backgroundColor: "#15c98f",
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: chartColor } } },
+          scales: {
+            x: { ticks: { color: chartColor, maxRotation: 0, autoSkip: false }, grid: { display: false } },
+            y: { beginAtZero: true, suggestedMax: 90, ticks: { color: chartColor, callback: (value) => `${value}%` }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      new Chart(document.getElementById("section2RadarChart"), {
+        type: "radar",
+        data: {
+          labels: ["Traceability SaaS", "Agri-FinTech", "Predictive Yield", "Bio Inputs", "Marketplaces", "Farmer Apps"],
+          datasets: [{
+            label: "Attractiveness",
+            data: [9, 8.5, 8, 7, 6.5, 4],
+            backgroundColor: "rgba(21,201,143,0.18)",
+            borderColor: "#15c98f",
+            pointBackgroundColor: "#f6b849"
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            r: {
+              min: 0,
+              max: 10,
+              ticks: { display: false },
+              pointLabels: { color: chartColor, font: { size: 11 } },
+              grid: { color: gridColor },
+              angleLines: { color: gridColor }
+            }
+          }
+        }
+      });
+
+      new Chart(document.getElementById("kpiChart"), {
+        type: "bar",
+        data: {
+          labels: ["Productivity", "Attrition", "Admin hours", "Pilot to SLA"],
+          datasets: [{
+            label: "Target impact",
+            data: [15, 20, 30, 40],
+            backgroundColor: ["#15c98f", "#ff7a3d", "#2368a9", "#f6b849"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: chartColor }, grid: { display: false } },
+            y: { ticks: { color: chartColor, callback: (value) => `${value}%` }, grid: { color: gridColor }, beginAtZero: true, suggestedMax: 45 }
+          }
+        }
+      });
+
+      new Chart(document.getElementById("riskChart"), {
+        type: "bubble",
+        data: {
+          datasets: [
+            { label: "IT block", data: [{ x: 5, y: 5, r: 20 }], backgroundColor: "rgba(255,122,61,0.82)" },
+            { label: "Sponsor drift", data: [{ x: 3, y: 5, r: 16 }], backgroundColor: "rgba(246,184,73,0.78)" },
+            { label: "Worker resistance", data: [{ x: 3, y: 5, r: 18 }], backgroundColor: "rgba(255,122,61,0.62)" },
+            { label: "Over-promise", data: [{ x: 3, y: 3, r: 13 }], backgroundColor: "rgba(35,104,169,0.8)" },
+            { label: "IP dispute", data: [{ x: 2, y: 5, r: 12 }], backgroundColor: "rgba(21,201,143,0.75)" }
+          ]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: chartColor } } },
+          scales: {
+            x: { min: 1, max: 5, title: { display: true, text: "Likelihood", color: chartColor }, ticks: { color: chartColor, stepSize: 1 }, grid: { color: gridColor } },
+            y: { min: 1, max: 5, title: { display: true, text: "Impact", color: chartColor }, ticks: { color: chartColor, stepSize: 1 }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      new Chart(document.getElementById("funnelChart"), {
+        type: "bar",
+        data: {
+          labels: ["Qualified views", "Applications", "Diligence calls", "Selected", "Paid PoC", "SLA paths"],
+          datasets: [{
+            label: "Target funnel",
+            data: [500, 60, 30, 10, 10, 4],
+            backgroundColor: ["#2368a9", "#3b83c5", "#15c98f", "#f6b849", "#ff7a3d", "#15c98f"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: chartColor }, grid: { color: gridColor }, beginAtZero: true },
+            y: { ticks: { color: chartColor }, grid: { display: false } }
+          }
+        }
+      });
+
+      new Chart(document.getElementById("section4SignalChart"), {
+        type: "radar",
+        data: {
+          labels: ["Prioritization", "Market judgment", "Research discipline", "Persuasion", "Learning agility"],
+          datasets: [{
+            label: "Analyst signal strength",
+            data: [9, 9, 8.5, 8.5, 9],
+            backgroundColor: "rgba(35,104,169,0.22)",
+            borderColor: "#3b83c5",
+            pointBackgroundColor: "#15c98f"
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            r: {
+              min: 0,
+              max: 10,
+              ticks: { display: false },
+              pointLabels: { color: chartColor, font: { size: 11 } },
+              grid: { color: gridColor },
+              angleLines: { color: gridColor }
+            }
+          }
+        }
+      });
+
+      new Chart(document.getElementById("section4InfoChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Regional VC sources", "Global filings", "Operating signals", "Founder/customer interviews", "Product/community data"],
+          datasets: [{
+            data: [20, 20, 25, 20, 15],
+            backgroundColor: ["#2368a9", "#3b83c5", "#15c98f", "#ff7a3d", "#f6b849"],
+            borderColor: "rgba(6,16,29,0.8)",
+            borderWidth: 3
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { color: chartColor, boxWidth: 12 } } }
+        }
+      });
+    }
+
+    if (window.Chart) {
+      buildCharts();
+    }
+
+    lucide.createIcons();
+
+    window.addEventListener("load", () => {
+      if (!location.hash) return;
+      const target = document.querySelector(location.hash);
+      if (target) {
+        setTimeout(() => target.scrollIntoView({ block: "start" }), 250);
+      }
+    });
+  </script>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js";
+
+    const canvas = document.getElementById("lab3d");
+    const wrapper = canvas.parentElement;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
+    camera.position.set(0, 0, 7);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const green = new THREE.Color("#15c98f");
+    const orange = new THREE.Color("#ff7a3d");
+    const blue = new THREE.Color("#3b83c5");
+
+    const nodeGeo = new THREE.SphereGeometry(0.035, 16, 16);
+    const nodes = [];
+    const nodeCount = 58;
+    for (let i = 0; i < nodeCount; i++) {
+      const material = new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? orange : (i % 4 === 0 ? blue : green), transparent: true, opacity: 0.88 });
+      const mesh = new THREE.Mesh(nodeGeo, material);
+      const angle = (i / nodeCount) * Math.PI * 2;
+      const radius = 1.2 + (i % 9) * 0.16;
+      mesh.position.set(Math.cos(angle) * radius, Math.sin(angle * 1.7) * 0.9, Math.sin(angle) * radius * 0.45);
+      nodes.push(mesh);
+      group.add(mesh);
+    }
+
+    const positions = [];
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i].position;
+      const b = nodes[(i + 7) % nodes.length].position;
+      positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    const lineMat = new THREE.LineBasicMaterial({ color: "#15c98f", transparent: true, opacity: 0.22 });
+    const lines = new THREE.LineSegments(lineGeo, lineMat);
+    group.add(lines);
+
+    const ringGeo = new THREE.TorusGeometry(1.9, 0.012, 12, 120);
+    const ringOne = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: "#15c98f", transparent: true, opacity: 0.34 }));
+    const ringTwo = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: "#ff7a3d", transparent: true, opacity: 0.24 }));
+    ringOne.rotation.x = Math.PI / 2.4;
+    ringTwo.rotation.y = Math.PI / 2.8;
+    group.add(ringOne, ringTwo);
+
+    const cardGeo = new THREE.BoxGeometry(0.56, 0.36, 0.018);
+    for (let i = 0; i < 8; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: i % 2 ? "#2368a9" : "#15c98f", transparent: true, opacity: 0.24 });
+      const card = new THREE.Mesh(cardGeo, mat);
+      card.position.set(-1.8 + i * 0.55, 1.25 - (i % 3) * 0.34, -0.25 + (i % 2) * 0.36);
+      card.rotation.y = -0.45;
+      card.rotation.z = 0.06 * i;
+      group.add(card);
+    }
+
+    function resize() {
+      const rect = wrapper.getBoundingClientRect();
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / Math.max(rect.height, 1);
+      camera.updateProjectionMatrix();
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function animate(t) {
+      const time = t * 0.001;
+      group.rotation.y = time * 0.17;
+      group.rotation.x = Math.sin(time * 0.4) * 0.08;
+      ringOne.rotation.z = time * 0.42;
+      ringTwo.rotation.x = Math.PI / 2.8 + time * 0.24;
+      nodes.forEach((node, i) => {
+        node.position.y += Math.sin(time * 1.7 + i) * 0.0009;
+        node.material.opacity = 0.55 + Math.sin(time * 2 + i) * 0.22;
+      });
+      renderer.render(scene, camera);
+      if (!prefersReduced) requestAnimationFrame(animate);
+    }
+    renderer.render(scene, camera);
+    if (!prefersReduced) requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
